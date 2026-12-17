@@ -48,35 +48,34 @@ footer a{margin-left:auto;max-width:48%}
 .drawing main{touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
 .drawing main *{cursor:crosshair}
 
-#open{padding:0}
-.stage{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:0 var(--m) calc(14px + env(safe-area-inset-bottom));overflow:hidden;overflow:clip}
-.epic #open{height:240vh;height:240svh}
-.epic .stage{position:sticky;top:0;height:100vh;height:100svh;touch-action:pan-y}
-#hair,.hint{display:none}
-.epic #hair{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-.epic .msgs{position:relative;z-index:2;pointer-events:none}
-.epic .msg{animation:none;opacity:0;transform-origin:50% 50%!important;will-change:transform}
-.epic .hint{display:flex;gap:4px;position:absolute;z-index:2;left:var(--m);right:var(--m);bottom:calc(env(safe-area-inset-bottom) + 14px);justify-content:space-between;pointer-events:none;opacity:0}
-.hint,.hint span{font-size:15px;line-height:1}
-.hint i,.hint span{font-style:normal;background:#fff;padding:7px 9px 8px}
-#open .msgs{margin:auto 0}
-#open nav{display:grid;margin-top:16px}
-#open ol{list-style:none;font-size:7.9vw;line-height:.9;letter-spacing:-.06em;text-wrap:balance}
+#open{padding:0 var(--m) calc(14px + env(safe-area-inset-bottom))}
+#open nav{display:grid;min-height:100vh;min-height:100svh;align-content:end;padding-top:var(--m)}
+#open ol{list-style:none;font-size:11.4vw;line-height:.9;letter-spacing:-.06em;text-wrap:balance}
 #open li a{display:grid;grid-template-columns:1.15em 1fr;padding:.17em 0}
 #open nav p{font-weight:400;font-size:13px;letter-spacing:-.01em;line-height:1.2;margin-top:12px}
-.msgs{width:100%;max-width:820px;margin:auto;display:grid;gap:clamp(20px,6vw,40px);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,"Segoe UI",sans-serif}
-.msg{--r:.72em;font-weight:400;position:relative;width:max-content;max-width:100%;font-size:clamp(22px,6.5vw,46px);line-height:1.2;letter-spacing:-.015em;padding:.42em .62em .46em;border-radius:var(--r);filter:drop-shadow(0 .5px .6px rgb(0 0 0/.2)) drop-shadow(0 14px 26px rgb(0 0 0/.09))}
-.msg small{display:inline-block;font-size:.56em;letter-spacing:0;color:#6d7a6a;margin-left:.9em;transform:translateY(.38em);white-space:nowrap}
+.msgs{--f:min(26vw,12vh);min-height:100vh;padding:16px 4px 22px;display:grid;align-content:space-between;gap:12px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Roboto,"Segoe UI",sans-serif}
+@supports(height:1svh){.msgs{--f:min(26vw,12svh);min-height:100svh}}
+.msg{font-weight:400;position:relative;width:max-content;max-width:100%;font-size:var(--f);line-height:.98;letter-spacing:-.05em;padding:.2em .34em .2em;border-radius:.42em;filter:drop-shadow(0 1px 1px rgb(0 0 0/.16)) drop-shadow(0 18px 34px rgb(0 0 0/.13))}
+.msg span{display:block}
+.msg .w{text-decoration-thickness:.035em;text-underline-offset:.1em}
+.msg small{display:block;text-align:right;font-size:max(14px,.2em);line-height:1.2;letter-spacing:0;color:#5f6d5c;margin-top:.35em;white-space:nowrap}
 .msg svg{width:1.45em;height:.9em;fill:none;stroke:#3b82f6;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.06em}
-.msg::after{content:"";position:absolute;bottom:0;width:.6em;height:.62em;background:inherit}
+.msg::after{content:"";position:absolute;bottom:0;width:.26em;height:.3em;background:inherit}
 .me{justify-self:end;background:#d9fdd3;border-bottom-right-radius:0}
 .me::after{right:-.36em;clip-path:path("M0 0 L0 100 L100 100 Z");clip-path:polygon(0 0,60% 100%,0 100%);left:calc(100% - .5px);right:auto}
 .you{justify-self:start;background:#fff;border-bottom-left-radius:0}
 .you::after{right:calc(100% - .5px);clip-path:polygon(100% 0,100% 100%,40% 100%)}
 .you small{color:#777}
-.js:not(.epic) .msg{animation:pop .7s cubic-bezier(.2,.9,.25,1) .35s both;transform-origin:100% 100%}
-.js .you{animation-delay:1.9s;transform-origin:0 100%}
-@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.94)}}
+.js .msg{animation:pop .7s cubic-bezier(.2,.9,.25,1) .35s both;transform-origin:100% 100%}
+.js .you{animation-delay:3.1s;transform-origin:0 100%}
+.msg.you{grid-row:2;grid-column:1}.msg.me{grid-row:1;grid-column:1}
+.dots{display:flex;gap:.13em;align-self:end;padding:.3em .34em;opacity:0}
+.dots i{width:.17em;height:.17em;border-radius:50%;background:#8e8e93;animation:dot 1.1s infinite}.dots i:nth-child(2){animation-delay:.16s}.dots i:nth-child(3){animation-delay:.32s}
+.js .dots{animation:typing 1.9s 1.25s both}
+@keyframes dot{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-.06em)}}
+@keyframes typing{0%{opacity:0;transform:translateY(18px) scale(.9)}14%,94%{opacity:1;transform:none}100%{opacity:0}}
+html{transition:color .6s}.gray{--ink:#767676}.msg{color:var(--ink);transition:color .9s}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.8)}}
 
 
 
@@ -158,6 +157,7 @@ footer a{margin-left:auto;max-width:48%}
   body{font-size:20px}
   .head{font-size:9.4vw}.big{font-size:2.3vw}.disp{font-size:10vw}.cap{font-size:14px}
   footer{font-size:14px}footer b{font-size:92px;min-width:80px}
+    .msgs{--f:min(12.4vw,26vh);padding:28px 16px 40px}.msg span{display:inline}.msg .w{white-space:nowrap}
     #open nav{grid-template-columns:1fr auto;align-items:end}#open ol{font-size:min(4.4vw,8vh)}
   .v{font-size:min(13vh,8vw);margin-left:14px}
   #lines .in{display:grid;grid-template-columns:min(60vh,42vw) 1fr;grid-template-rows:auto auto 1fr;column-gap:28px;padding-left:20px}

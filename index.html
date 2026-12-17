@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Is your hair graying</title><meta name="claude:search" content="An interactive book of six poems. It opens on a screen of hair that turns grey and parts as you scroll. Underlined words change the page, a paper doll can be pulled, combed and dressed, and visitors can draw with a marker. Black and white, bold Helvetica, with photos and ink drawings.">
+<title>Is your hair graying</title><meta name="claude:search" content="An interactive book of six poems. It opens on two huge text messages. Underlined words change the page, a paper doll can be pulled, combed and dressed, and visitors can draw with a marker. Black and white, bold Helvetica, with photos and ink drawings.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Is your hair graying. From you? Yes.">
 <meta property="og:title" content="Is your hair graying">
@@ -17,15 +17,14 @@
 <body>
 <div id="tools"><button id="song" type="button" aria-pressed="false" hidden>Play</button><button id="undo" type="button" hidden>Undo</button><button id="done" type="button" hidden>Done</button></div>
 <main>
-<section id="open"><div class="stage">
-  <canvas id="hair" aria-hidden="true"></canvas>
+<section id="open">
   <div class="msgs">
-    <h1 class="msg me">Is your hair graying<small>18:33 <svg viewBox="0 0 18 11" aria-hidden="true"><path d="M1 6l3.4 3.6L11.6 1M7.2 8.6l1 1L15.6 1"/></svg></small></h1>
-    <p class="msg you">From you? Yes<small>18:46</small></p>
+    <h1 class="msg me">Is your <span>hair </span><button type="button" class="w" data-do="gray">graying</button><small>18:33 <svg viewBox="0 0 18 11" aria-hidden="true"><path d="M1 6l3.4 3.6L11.6 1M7.2 8.6l1 1L15.6 1"/></svg></small></h1>
+    <p class="msg you">From <span>you? </span>Yes<small>18:46</small></p>
+    <p class="msg you dots" aria-hidden="true"><i></i><i></i><i></i></p>
   </div>
   <nav aria-label="Poems"><ol><li><a href="#lines"><b>1</b><span>I like my lines</span></a></li><li><a href="#booba"><b>2</b><span>booba from the 2nd flight had gone mad</span></a></li><li><a href="#double"><b>3</b><span>Your love was double sided</span></a></li><li><a href="#tiffany"><b>4</b><span>Tiffany was playing it</span></a></li><li><a href="#doll"><b>5</b><span>Be kind to me once or twice a week</span></a></li><li><a href="#crooked"><b>6</b><span>Crooked people wake up</span></a></li></ol><p>Tap the <u>underlined</u> words.<br><button type="button" class="draw">Draw</button> on anything.</p></nav>
-  <p class="hint" aria-hidden="true"><i>Comb it</i><span>Scroll ↓</span></p>
-</div></section>
+</section>
 
 <section id="lines" class="side">
   <h2 class="v"><span class="l">I like my lines</span></h2>

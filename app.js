@@ -8,80 +8,6 @@ const $ = i => document.getElementById(i), one = (s, r = document) => r.querySel
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const move = (e, frames, o) => calm ? null : e.animate(frames, o);
 
-/* ---------- the opening: hair. It falls, the two messages land on it, it greys, and it parts when you scroll. ---------- */
-(() => {
-  const root = document.documentElement, sec = $('open'), stage = one('.stage'), cv = $('hair'), g = calm ? null : cv.getContext('webgl', { alpha: true, antialias: true }), nav = one('#open nav'), hint = one('.hint'), ms = all('.msg', sec);
-  if (!g) return; root.classList.add('epic');
-  const N = 15, SUB = 3, M = (N - 1) * SUB + 1, rnd = (a, b) => a + Math.random() * (b - a), clamp = v => Math.min(1, Math.max(0, v)), ease = t => t * t * (3 - 2 * t);
-  /* layers: the mass of hair, dark hairs, single hairs, the hairs that catch the light */
-  const kinds = [{ w: [6, 10], gap: 2.6 }, { w: [.8, 1.8], gap: 4 }, { w: [1, 2.4], gap: 2.6 }, { w: [.6, 1.3], gap: 5.5 }];
-  const sh = (t, q) => { const x = g.createShader(t); g.shaderSource(x, q); g.compileShader(x); return x; }, pr = g.createProgram();
-  g.attachShader(pr, sh(g.VERTEX_SHADER, 'attribute vec3 a;attribute vec3 b;uniform vec2 s;varying vec4 v;varying float h;void main(){gl_Position=vec4(a.x/s.x*2.-1.,1.-a.y/s.y*2.,0.,1.);v=vec4(a.y/s.y+b.z,a.z,b.x,b.y);h=b.z;}'));
-  g.attachShader(pr, sh(g.FRAGMENT_SHADER, `precision mediump float;varying vec4 v;varying float h;
-float bump(float y,float c,float w){float d=(y-c)/w;return exp(-d*d);}
-void main(){float k=v.z,t=v.y;vec3 a,b;
-if(k<.5){a=vec3(.056,.052,.058);b=vec3(.60,.60,.615);}else if(k<1.5){a=vec3(0.);b=vec3(.38,.38,.4);}else if(k<2.5){a=vec3(.19,.175,.18);b=vec3(.84,.84,.855);}else{a=vec3(.41,.38,.385);b=vec3(1.);}
-float shine=.74+1.15*bump(v.x,.27,.1)+.75*bump(v.x,.76,.09)+.1*bump(v.x,.5,.1);shine=mix(shine,1.+(shine-1.)*.4,t);
-vec3 c=mix(a,b,t)*shine;if(k<.5)c*=1.-.45*v.w*v.w;gl_FragColor=vec4(min(c,1.),1.);}`));
-  g.linkProgram(pr); if (!g.getProgramParameter(pr, g.LINK_STATUS)) { root.classList.remove('epic'); return; } g.useProgram(pr);
-  const A = g.getAttribLocation(pr, 'a'), B = g.getAttribLocation(pr, 'b'), U = g.getUniformLocation(pr, 's'), bufA = g.createBuffer(), bufB = g.createBuffer(), bufI = g.createBuffer(); let dyn, count = 0;
-  let W = 0, H = 0, dpr = 1, hairs = [], on = false, last = 0, born = 0, grey = -1, gx = 0, gy = 0, home = [], q = 0, pts = new Map();
-  function build() {
-    const w = stage.clientWidth, h = stage.clientHeight; if (!w || (w === W && Math.abs(h - H) < 130 && H)) return;
-    W = w; H = h; dpr = Math.min(devicePixelRatio || 1, 2); cv.width = W * dpr; cv.height = H * dpr;
-    const wide = W > 700, per = wide ? Math.max(1.5, W / 560) : 1; hairs = [];
-    kinds.forEach((k, c) => { for (let x = -40; x < W + 40; x += k.gap * per * rnd(.6, 1.4)) hairs.push({ c, x, w: rnd(...k.w) * (wide ? per * .85 : 1), ph: x * .011 + rnd(-.35, .35), amp: rnd(5, 13) + W * .006, fq: rnd(.62, .8), late: rnd(0, .45), g: rnd(0, 1), t: 0, o: new Float32Array(N), v: new Float32Array(N), side: x < W / 2 ? -1 : 1, edge: rnd(50, 110) }); });
-    hairs.length = Math.min(hairs.length, Math.floor(65535 / (M * 2)));
-    const n = hairs.length, st = new Float32Array(n * M * 6), ix = new Uint16Array(n * (M - 1) * 6); dyn = new Float32Array(n * M * 6); count = ix.length;
-    hairs.forEach((s, i) => { const sh = rnd(-.035, .035); for (let j = 0; j < M; j++) { const q = (i * M + j) * 6, a = (i * M + j) * 2; st.set([s.c, -1, sh, s.c, 1, sh], q); if (j < M - 1) ix.set([a, a + 1, a + 2, a + 1, a + 3, a + 2], (i * (M - 1) + j) * 6); } });
-    g.viewport(0, 0, cv.width, cv.height); g.uniform2f(U, W, H); g.bindBuffer(g.ARRAY_BUFFER, bufB); g.bufferData(g.ARRAY_BUFFER, st, g.STATIC_DRAW); g.enableVertexAttribArray(B); g.vertexAttribPointer(B, 3, g.FLOAT, false, 0, 0);
-    g.bindBuffer(g.ARRAY_BUFFER, bufA); g.bufferData(g.ARRAY_BUFFER, dyn, g.DYNAMIC_DRAW); g.enableVertexAttribArray(A); g.vertexAttribPointer(A, 3, g.FLOAT, false, 0, 0); g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, bufI); g.bufferData(g.ELEMENT_ARRAY_BUFFER, ix, g.STATIC_DRAW);
-    if (grey > 0 && performance.now() - grey > 4000) hairs.forEach(s => { if (s.g < .93) s.t = 1; });
-    /* where each message rests once the hair has opened, and how big it lands first */
-    ms.forEach(m => { m.style.transform = 'none'; }); const sr = stage.getBoundingClientRect();
-    home = ms.map((m, i) => { const r = m.getBoundingClientRect(), s = Math.min(W > 700 ? 2.1 : 1.6, (W - 24) / r.width * (W > 700 ? .62 : 1)), cx = r.left - sr.left + r.width / 2, cy = r.top - sr.top + r.height / 2; const tx = i ? 14 + r.width * s / 2 : W - 14 - r.width * s / 2; return { s, dx: tx - cx, dy: H * (i ? .6 : .36) - cy }; });
-  }
-  const curve = (s, y, t) => Math.sin(y * 5.2 * s.fq + s.ph + t * .35) * s.amp * (.25 + y) + Math.sin(y * 11 + s.ph * 2.3 + t * .6) * s.amp * .22;
-  function frame(now) {
-    if (!on) return; const dt = Math.min(.033, (now - last) / 1000 || .016), t = now / 1000, age = (now - born) / 1000; last = now;
-    const open = ease(clamp((q - .12) / .6)), dy = H * 1.12 / (N - 1);
-    if (grey < 0 && age > 3.1) { grey = now; gx = W * .2; gy = H * .6; }
-    const gs = grey < 0 ? -1 : (now - grey) / 1000;
-    let d = 0;
-    for (const s of hairs) {
-      if (gs >= 0 && s.t < 1 && s.g < .93) { const far = Math.abs(s.x - gx) / Math.max(W, 500); if (gs > far * 1.5 + s.g * 1.5) s.t = Math.min(1, s.t + dt * 1.1); }
-      const { o, v } = s, gone = open * (s.side < 0 ? -(s.x + s.edge) : W - s.x + s.edge), len = ease(clamp((age - s.late) / 1.15)) * (N - 1);
-      for (let j = 0; j < N; j++) {
-        const f = j / (N - 1), up = j ? o[j - 1] : gone, dn = j < N - 1 ? o[j + 1] : o[j]; let ac = (gone - o[j]) * (26 - 17 * f) + ((up + dn) / 2 - o[j]) * 130 - v[j] * 5.2;
-        for (const p of pts.values()) { const X = s.x + o[j] - p.x, Y = j * dy - p.y, r = (X * X + Y * Y * .22) / p.r; if (r < 4) { const k = Math.exp(-r * 1.6); ac += k * (p.vx * 22 + Math.sign(X || 1) * 3600 * Math.exp(-r * 1.5)); } }
-        v[j] += ac * dt; o[j] += v[j] * dt;
-      }
-      for (let j = 0; j < M; j++) {
-        const f = Math.min(j / SUB, len), i = Math.min(N - 2, Math.floor(f)), k = f - i, a = o[i], b = o[i + 1], z = o[i > 0 ? i - 1 : 0], e = o[i < N - 2 ? i + 2 : N - 1], y = f / (N - 1);
-        const x = s.x + curve(s, y, t) + .5 * (2 * a + (b - z) * k + (2 * z - 5 * a + 4 * b - e) * k * k + (3 * a - z - 3 * b + e) * k * k * k), w = s.w / 2 * (len < N - 1 ? Math.min(1, (len - f) / 1.5) : 1);
-        dyn[d++] = x - w; dyn[d++] = f * dy - 4; dyn[d++] = s.t; dyn[d++] = x + w; dyn[d++] = f * dy - 4; dyn[d++] = s.t;
-      }
-    }
-    g.clear(g.COLOR_BUFFER_BIT); g.bufferSubData(g.ARRAY_BUFFER, 0, dyn); g.drawElements(g.TRIANGLES, count, g.UNSIGNED_SHORT, 0);
-    for (const p of pts.values()) p.vx *= .82;
-    /* the messages land large, then settle into place as the hair opens */
-    ms.forEach((m, i) => { const k = clamp((age - (i ? 2.9 : 1.15)) / .55), b = 1 - Math.pow(1 - k, 3) * Math.cos(k * 5), h = home[i], e = 1 - open; m.style.opacity = Math.max(clamp(k * 4), open); m.style.transform = `translate(${h.dx * e}px,${h.dy * e}px) scale(${(1 + (h.s - 1) * e) * (open > .5 ? 1 : .6 + .4 * b)})`; });
-    hint.style.opacity = clamp((age - 4.4) * 2) * (1 - clamp(q * 8)); nav.style.opacity = clamp(open * 5); nav.style.pointerEvents = open > .6 ? '' : 'none';
-    requestAnimationFrame(frame);
-  }
-  const read = () => { const r = sec.getBoundingClientRect(); q = clamp(-r.top / (r.height - H || 1)); };
-  const push = (id, x, y) => { const r = stage.getBoundingClientRect(), p = pts.get(id), X = x - r.left, Y = y - r.top; if (p) { p.vx = Math.max(-260, Math.min(260, p.vx + (X - p.x) * 5)); p.x = X; p.y = Y; } else pts.set(id, { x: X, y: Y, vx: 0, r: W > 700 ? 5200 : 2600 }); };
-  stage.addEventListener('touchstart', e => { for (const k of e.changedTouches) push(k.identifier, k.clientX, k.clientY); }, { passive: true });
-  stage.addEventListener('touchmove', e => { for (const k of e.changedTouches) push(k.identifier, k.clientX, k.clientY); }, { passive: true });
-  for (const n of ['touchend', 'touchcancel']) stage.addEventListener(n, e => { for (const k of e.changedTouches) pts.delete(k.identifier); }, { passive: true });
-  stage.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') push('m', e.clientX, e.clientY); }); stage.addEventListener('pointerleave', () => pts.delete('m'));
-  nav.addEventListener('focusin', () => { if (q < .7) scrollTo(0, sec.offsetTop + (sec.offsetHeight - H) * .85); });
-  addEventListener('scroll', read, { passive: true }); addEventListener('resize', () => { build(); read(); }); document.fonts?.ready.then(() => { W = 0; build(); });
-  cv.addEventListener('webglcontextlost', () => { on = false; root.classList.remove('epic'); [...ms, nav, hint].forEach(e => e.removeAttribute('style')); });
-  build(); read(); if (q > .1) { born = -1e5; }
-  new IntersectionObserver(es => { const was = on; on = es[es.length - 1].isIntersecting; if (on && !was) { last = performance.now(); if (!born) born = last; requestAnimationFrame(frame); } }).observe(stage);
-})();
-
 /* ---------- words that do what they say ---------- */
 const press = (b, v) => b.setAttribute('aria-pressed', v);
 const swap = (img, name, alt) => { img.src = `img/${name}.webp`; if (alt) img.alt = alt; };
@@ -175,6 +101,7 @@ const acts = {
   left() { clearTimeout(back); gone = (gone + 1) % 4; if (gone) back = setTimeout(() => { gone = 3; acts.left(); }, 3000); const p = one('#tiffany .pics'), far = p.offsetLeft; p.style.zIndex = gone ? 3 : ''; p.style.position = 'relative'; p.style.transform = gone ? `translateX(${-far * gone / 3}px)` : ''; },
   sarah() { const s = $('tiffany'), d = document.createElement('button'); d.type = 'button'; d.className = 'sarahs'; d.setAttribute('aria-label', 'Close'); const n = 4 * Math.floor(s.offsetHeight / (s.offsetWidth / 4 / .75)); for (let i = 0; i < n; i++) { const im = new Image(); im.alt = ''; im.src = `img/${i % 5 % 2 ? 'mirror' : 'night'}.webp`; im.width = 1200; im.height = 1600; d.append(im); move(im, [{ opacity: 0 }, { opacity: 1 }], { duration: 10, delay: i * 45, fill: 'backwards' }); } const bye = () => d.remove(); d.onclick = bye; s.append(d); setTimeout(bye, 3800); },
   once() { $('doll').classList.remove('two'); }, twice() { $('doll').classList.add('two'); },
+  gray: b => press(b, document.documentElement.classList.toggle('gray')),
   dress: () => dress(wear + 1), comb: () => pick('comb'), swirl: () => pick('swirl'),
   tilt: b => { $('crooked').classList.remove('bent'); press(one('[data-do=bend]'), false); toggle('crooked', 'tilted')(b); },
   bend: b => { $('crooked').classList.remove('tilted'); press(one('[data-do=tilt]'), false); toggle('crooked', 'bent')(b); },
